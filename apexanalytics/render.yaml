@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: apex-analytics
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ANTHROPIC_API_KEY
+        sync: false   # Set manually in Render dashboard
+    healthCheckPath: /api/health
+    autoDeploy: true

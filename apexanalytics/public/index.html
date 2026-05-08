@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX Analytics — AI-Powered Financial Intelligence</title>
+<meta name="description" content="Enterprise-grade AI financial analytics. Market sentiment, stress testing, geopolitical risk, and 4-perspective trading analysis for any public company.">
+<meta property="og:title" content="APEX Analytics">
+<meta property="og:description" content="AI-powered financial intelligence engine. Analyze any public company in seconds.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233b82f6'/><text y='24' x='4' font-size='22' fill='white'>⬡</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060d1a;--bg2:#0d1526;--bg3:#111e33;--bg4:#162240;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--border3:rgba(59,130,246,0.3);
+  --text:#e8f0ff;--text2:#8b9ab8;--text3:#4a5a7a;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent3:#93c5fd;
+  --green:#10b981;--green2:#34d399;
+  --red:#ef4444;--red2:#f87171;
+  --amber:#f59e0b;--amber2:#fbbf24;
+  --purple:#8b5cf6;--teal:#06b6d4;--pink:#ec4899;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --mono:'SF Mono','Fira Code','Cascadia Code',monospace;
+  --radius:10px;--radius-lg:14px;--radius-xl:18px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;overflow-x:hidden}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+/* ── BACKGROUND GLOW ── */
+body::before{content:'';position:fixed;top:-20%;left:-10%;width:60%;height:60%;background:radial-gradient(ellipse,rgba(59,130,246,0.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-20%;right:-10%;width:50%;height:50%;background:radial-gradient(ellipse,rgba(139,92,246,0.05) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+/* ── HEADER ── */
+.header{position:sticky;top:0;z-index:200;background:rgba(6,13,26,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 20px rgba(59,130,246,0.3)}
+.logo-name{font-size:16px;font-weight:700;letter-spacing:-0.4px}
+.logo-name span{color:var(--accent2)}
+.header-right{display:flex;align-items:center;gap:14px}
+.hdr-badge{font-size:11px;padding:4px 10px;border-radius:5px;font-weight:600;letter-spacing:0.3px}
+.badge-ai{background:rgba(59,130,246,0.12);color:var(--accent2);border:1px solid var(--border3)}
+.badge-live{background:rgba(16,185,129,0.1);color:var(--green2);border:1px solid rgba(16,185,129,0.25);display:flex;align-items:center;gap:5px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green2);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.8)}}
+.hdr-time{font-size:11px;color:var(--text3);font-family:var(--mono)}
+
+/* ── HERO SEARCH ── */
+.hero{padding:52px 28px 36px;max-width:820px;margin:0 auto;position:relative;z-index:1}
+.hero-title{font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:10px}
+.hero-title .grad{background:linear-gradient(135deg,var(--accent2),var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:15px;color:var(--text2);margin-bottom:28px;line-height:1.6}
+.search-box{display:flex;gap:10px;margin-bottom:14px}
+.search-input{flex:1;background:var(--bg2);border:1.5px solid var(--border2);border-radius:var(--radius-lg);padding:14px 20px;color:var(--text);font-family:var(--font);font-size:15px;outline:none;transition:all 0.2s;box-shadow:0 0 0 0 rgba(59,130,246,0)}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,0.12)}
+.search-input::placeholder{color:var(--text3)}
+.btn-primary{background:var(--accent);color:white;border:none;border-radius:var(--radius-lg);padding:14px 24px;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.2s;white-space:nowrap;letter-spacing:0.2px}
+.btn-primary:hover{background:#2563eb;transform:translateY(-1px);box-shadow:0 8px 20px rgba(59,130,246,0.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+.quick-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.quick-label{font-size:11px;color:var(--text3);letter-spacing:0.5px;text-transform:uppercase}
+.qbtn{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 13px;font-size:12px;color:var(--text2);cursor:pointer;transition:all 0.15s;font-family:var(--mono);font-weight:600}
+.qbtn:hover{border-color:var(--accent);color:var(--accent2);background:rgba(59,130,246,0.08)}
+
+/* ── LOADING ── */
+.loading-wrap{display:none;flex-direction:column;align-items:center;justify-content:center;padding:80px 28px;gap:20px;position:relative;z-index:1}
+.spinner-ring{width:48px;height:48px;border:3px solid var(--bg3);border-top:3px solid var(--accent);border-right:3px solid var(--purple);border-radius:50%;animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-company{font-size:18px;font-weight:700;color:var(--text);margin-top:4px}
+.loading-steps{display:flex;flex-direction:column;gap:5px;width:100%;max-width:340px}
+.lstep{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text3);padding:4px 0;transition:all 0.3s}
+.lstep.active{color:var(--accent2)}
+.lstep.done{color:var(--green)}
+.lstep i{font-size:14px;width:16px;text-align:center}
+.progress-bar{width:100%;max-width:340px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));border-radius:2px;transition:width 0.4s ease;width:0%}
+
+/* ── DASHBOARD ── */
+.dashboard{display:none;padding:0 28px 40px;max-width:1200px;margin:0 auto;position:relative;z-index:1}
+
+/* ── COMPANY HEADER CARD ── */
+.co-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:24px 28px;margin-bottom:20px;position:relative;overflow:hidden}
+.co-card::before{content:'';position:absolute;top:0;right:0;width:300px;height:100%;background:linear-gradient(135deg,transparent,rgba(59,130,246,0.04));pointer-events:none}
+.co-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.co-name{font-size:26px;font-weight:800;letter-spacing:-0.6px;line-height:1.1}
+.co-meta{font-size:12px;color:var(--text3);margin-top:5px;display:flex;gap:12px;flex-wrap:wrap}
+.co-meta-item{display:flex;align-items:center;gap:4px}
+.co-desc{font-size:13px;color:var(--text2);line-height:1.65;margin-top:10px;max-width:680px}
+.co-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.co-tag{font-size:11px;padding:3px 9px;border-radius:4px;background:var(--bg3);border:1px solid var(--border);color:var(--text3)}
+.price-block{text-align:right;flex-shrink:0}
+.price-num{font-size:32px;font-weight:800;font-family:var(--mono);letter-spacing:-1px}
+.price-chg{font-size:13px;font-weight:700;margin-top:3px}
+.price-up{color:var(--green2)}
+.price-dn{color:var(--red2)}
+.price-meta{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.7}
+
+/* sentiment bars */
+.sent-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.sent-item{text-align:center}
+.sent-ring{width:52px;height:52px;margin:0 auto 6px;position:relative}
+.sent-ring svg{transform:rotate(-90deg)}
+.sent-ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:var(--mono)}
+.sent-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+
+/* ── TABS ── */
+.tab-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:5px;display:flex;gap:3px;margin-bottom:20px;flex-wrap:wrap;overflow:hidden}
+.tab{padding:9px 18px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text3);transition:all 0.2s;display:flex;align-items:center;gap:6px;white-space:nowrap;letter-spacing:0.2px;user-select:none}
+.tab:hover{color:var(--text2);background:var(--bg3)}
+.tab.active{background:var(--accent);color:white;box-shadow:0 2px 12px rgba(59,130,246,0.3)}
+.tab i{font-size:14px}
+
+/* ── PANELS ── */
+.panel{display:none;animation:fadeIn 0.2s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── METRIC GRID ── */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:16px}
+.mc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;transition:border-color 0.2s}
+.mc:hover{border-color:var(--border2)}
+.mc-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px}
+.mc-value{font-size:19px;font-weight:800;font-family:var(--mono);line-height:1.1}
+.mc-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ── SECTION CARD ── */
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;margin-bottom:14px}
+.sc-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.sc-title i{color:var(--accent);font-size:15px}
+
+/* ── CHART WRAPPER ── */
+.cw{position:relative;width:100%}
+
+/* ── ROW ── */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:700px){.row2,.row3{grid-template-columns:1fr}.sent-grid{grid-template-columns:repeat(3,1fr)}.co-top{flex-direction:column}.price-block{text-align:left}}
+
+/* ── F-ROW ── */
+.frow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.frow:last-child{border-bottom:none}
+.frow-label{color:var(--text2)}
+.frow-val{font-family:var(--mono);font-weight:700}
+
+/* ── MARGIN BAR ── */
+.mbar{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+.mbar:last-child{border-bottom:none}
+.mbar-label{font-size:12px;color:var(--text2);width:100px}
+.mbar-track{flex:1;height:5px;background:var(--bg3);border-radius:3px;margin:0 12px;overflow:hidden}
+.mbar-fill{height:100%;border-radius:3px}
+.mbar-val{font-size:12px;font-weight:700;font-family:var(--mono);width:42px;text-align:right}
+
+/* ── RISK CARDS ── */
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.risk-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
+.risk-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:10px}
+.risk-title-wrap{}
+.risk-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}
+.risk-title i{font-size:16px;color:var(--accent)}
+.risk-subtitle{font-size:11px;color:var(--text3);margin-top:2px}
+.rbadge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:5px;white-space:nowrap}
+.rbadge-low{background:rgba(16,185,129,0.15);color:var(--green2);border:1px solid rgba(16,185,129,0.25)}
+.rbadge-med{background:rgba(245,158,11,0.15);color:var(--amber2);border:1px solid rgba(245,158,11,0.25)}
+.rbadge-high{background:rgba(239,68,68,0.15);color:var(--red2);border:1px solid rgba(239,68,68,0.25)}
+.rbadge-vhigh{background:rgba(236,72,153,0.15);color:#f472b6;border:1px solid rgba(236,72,153,0.25)}
+.risk-score-wrap{margin-bottom:12px}
+.risk-score-hdr{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px}
+.risk-score-track{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.risk-score-fill{height:100%;border-radius:3px;transition:width 0.8s ease}
+.risk-info{background:var(--bg2);border-radius:7px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:var(--text2);line-height:1.6}
+.risk-section-label{font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:5px;margin-top:10px}
+.risk-items{}
+.risk-item{font-size:11px;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+.risk-item:last-child{border-bottom:none}
+.risk-item-icon{font-size:11px;flex-shrink:0;margin-top:1px}
+.risk-strategy{background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.15);border-radius:7px;padding:9px 11px;margin-top:10px;font-size:11px;color:var(--text2);line-height:1.6}
+.risk-strategy strong{color:var(--accent2)}
+
+/* ── STRESS CARDS ── */
+.stress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+.stress-card{border-radius:10px;padding:14px 16px;border:1px solid}
+.stress-scen{font-size:12px;font-weight:700;margin-bottom:8px;line-height:1.3}
+.stress-impact{font-size:22px;font-weight:800;font-family:var(--mono)}
+.stress-rev{font-size:11px;margin-top:3px;color:var(--text3)}
+.stress-prob{font-size:10px;margin-top:6px;color:var(--text3)}
+.stress-desc{font-size:11px;margin-top:6px;line-height:1.5;color:var(--text2)}
+
+/* ── GEO ROWS ── */
+.geo-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);gap:12px}
+.geo-row:last-child{border-bottom:none}
+.geo-left{display:flex;align-items:center;gap:12px;flex:1}
+.geo-flag{font-size:22px;flex-shrink:0}
+.geo-name{font-size:13px;font-weight:600;line-height:1.2}
+.geo-exp{font-size:11px;color:var(--text3);margin-top:2px}
+.geo-right{display:flex;align-items:center;gap:16px}
+.geo-detail{font-size:11px;color:var(--text2);max-width:220px;text-align:right;line-height:1.4;display:none}
+@media(min-width:700px){.geo-detail{display:block}}
+.geo-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:5px;white-space:nowrap}
+.gbadge-pos{background:rgba(16,185,129,0.12);color:var(--green2);border:1px solid rgba(16,185,129,0.25)}
+.gbadge-neg{background:rgba(239,68,68,0.12);color:var(--red2);border:1px solid rgba(239,68,68,0.25)}
+.gbadge-neu{background:rgba(139,154,184,0.1);color:var(--text2);border:1px solid var(--border2)}
+
+/* ── PROJ TABLE ── */
+.proj-table-header{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border2);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;font-weight:700}
+.proj-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.proj-row:last-child{border-bottom:none}
+.proj-year{font-size:13px;font-weight:700;font-family:var(--mono);color:var(--text2);width:60px}
+.proj-cells{display:flex;gap:0;flex:1;justify-content:space-between}
+.proj-cell{text-align:center;flex:1}
+.proj-cell-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px}
+.proj-cell-val{font-size:13px;font-weight:700;font-family:var(--mono)}
+
+/* ── INFO BOX ── */
+.info-box{background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.15);border-radius:8px;padding:11px 14px;font-size:12px;color:var(--text2);line-height:1.65;margin-top:12px}
+
+/* ── STREAM BAR ── */
+.stream-item{margin-bottom:12px}
+.stream-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.stream-name{font-size:12px;color:var(--text2)}
+.stream-pct{font-size:12px;font-weight:700;font-family:var(--mono)}
+.stream-track{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.stream-fill{height:100%;border-radius:3px;transition:width 0.8s ease}
+
+/* ── EMPTY / ERROR ── */
+.empty{text-align:center;padding:80px 28px;max-width:500px;margin:0 auto;position:relative;z-index:1}
+.empty-icon{font-size:56px;color:var(--text3);margin-bottom:16px}
+.empty-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px}
+.empty-desc{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:24px}
+.empty-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.etag{font-size:11px;padding:4px 12px;border-radius:5px;background:var(--bg3);border:1px solid var(--border);color:var(--text3)}
+
+/* ── DISCLAIMER ── */
+.disclaimer{text-align:center;padding:20px 28px 40px;font-size:11px;color:var(--text3);max-width:700px;margin:0 auto;line-height:1.6;position:relative;z-index:1}
+.disclaimer a{color:var(--text3);text-decoration:underline}
+
+/* ── ERROR TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a0808;border:1px solid rgba(239,68,68,0.3);color:var(--red2);padding:12px 20px;border-radius:10px;font-size:13px;z-index:999;display:none;max-width:420px;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <a class="logo" href="/">
+    <div class="logo-mark"><i class="ti ti-chart-candle" style="color:white;font-size:17px"></i></div>
+    <span class="logo-name">APEX<span>Analytics</span></span>
+  </a>
+  <div class="header-right">
+    <span class="hdr-badge badge-ai"><i class="ti ti-sparkles" style="font-size:12px"></i> AI-Powered</span>
+    <span class="hdr-badge badge-live"><span class="live-dot"></span>Live</span>
+    <span class="hdr-time" id="hdr-time"></span>
+  </div>
+</header>
+
+<!-- HERO / SEARCH -->
+<div class="hero" id="hero-section">
+  <div class="hero-title">Financial Intelligence<br><span class="grad">Redefined by AI</span></div>
+  <div class="hero-sub">Enter any public company to generate deep analysis across market sentiment, financial health, geopolitical risk, stress scenarios, and 4-perspective trading risk — in seconds.</div>
+  <div class="search-box">
+    <input class="search-input" id="search-input" type="text" placeholder="Company name or ticker — e.g. Apple, TSLA, Berkshire Hathaway..." autocomplete="off" spellcheck="false">
+    <button class="btn-primary" id="analyze-btn" onclick="runAnalysis()">
+      <i class="ti ti-sparkles"></i> Analyze
+    </button>
+  </div>
+  <div class="quick-row">
+    <span class="quick-label">Quick</span>
+    <button class="qbtn" onclick="quickPick('Apple')">AAPL</button>
+    <button class="qbtn" onclick="quickPick('Tesla')">TSLA</button>
+    <button class="qbtn" onclick="quickPick('Microsoft')">MSFT</button>
+    <button class="qbtn" onclick="quickPick('NVIDIA')">NVDA</button>
+    <button class="qbtn" onclick="quickPick('Amazon')">AMZN</button>
+    <button class="qbtn" onclick="quickPick('Meta')">META</button>
+    <button class="qbtn" onclick="quickPick('JPMorgan Chase')">JPM</button>
+    <button class="qbtn" onclick="quickPick('Reliance Industries')">RELIANCE</button>
+    <button class="qbtn" onclick="quickPick('Samsung')">SMSN</button>
+    <button class="qbtn" onclick="quickPick('Berkshire Hathaway')">BRK</button>
+  </div>
+</div>
+
+<!-- EMPTY STATE -->
+<div class="empty" id="empty-state">
+  <div class="empty-icon"><i class="ti ti-chart-dots-3"></i></div>
+  <div class="empty-title">Ready to analyze any public company</div>
+  <div class="empty-desc">Type a company name or ticker above and hit Analyze. Our AI will generate a comprehensive financial profile in under 30 seconds.</div>
+  <div class="empty-tags">
+    <span class="etag">📊 Market Sentiment</span>
+    <span class="etag">🏦 Financial Statements</span>
+    <span class="etag">⚡ Stress Testing</span>
+    <span class="etag">🌍 Geopolitical Risk</span>
+    <span class="etag">🔭 Price Projections</span>
+    <span class="etag">🛡️ 4-Mode Risk Analysis</span>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading-wrap" id="loading-wrap">
+  <div class="spinner-ring"></div>
+  <div class="loading-company" id="loading-co">Analyzing...</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="loading-steps" id="loading-steps"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+
+  <!-- Company Header -->
+  <div class="co-card" id="co-card"></div>
+
+  <!-- Tab Bar -->
+  <div class="tab-wrap" id="tab-bar">
+    <div class="tab active" data-tab="overview" onclick="switchTab(this,'overview')"><i class="ti ti-layout-dashboard"></i> Overview</div>
+    <div class="tab" data-tab="financials" onclick="switchTab(this,'financials')"><i class="ti ti-report-money"></i> Financials</div>
+    <div class="tab" data-tab="sentiment" onclick="switchTab(this,'sentiment')"><i class="ti ti-mood-smile"></i> Sentiment</div>
+    <div class="tab" data-tab="growth" onclick="switchTab(this,'growth')"><i class="ti ti-trending-up"></i> Growth</div>
+    <div class="tab" data-tab="stress" onclick="switchTab(this,'stress')"><i class="ti ti-flame"></i> Stress Test</div>
+    <div class="tab" data-tab="geo" onclick="switchTab(this,'geo')"><i class="ti ti-world"></i> Geopolitical</div>
+    <div class="tab" data-tab="projection" onclick="switchTab(this,'projection')"><i class="ti ti-telescope"></i> Projections</div>
+    <div class="tab" data-tab="risk" onclick="switchTab(this,'risk')"><i class="ti ti-shield-half-filled"></i> Risk Analysis</div>
+  </div>
+
+  <!-- Panels -->
+  <div class="panel active" id="panel-overview"></div>
+  <div class="panel" id="panel-financials"></div>
+  <div class="panel" id="panel-sentiment"></div>
+  <div class="panel" id="panel-growth"></div>
+  <div class="panel" id="panel-stress"></div>
+  <div class="panel" id="panel-geo"></div>
+  <div class="panel" id="panel-projection"></div>
+  <div class="panel" id="panel-risk"></div>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  ⚠️ <strong>Disclaimer:</strong> APEX Analytics provides AI-generated estimates for educational and research purposes only. Data is not real-time and should not be used as financial advice. Always consult a licensed financial advisor before making investment decisions. <a href="#">Terms</a> · <a href="#">Privacy</a>
+</div>
+
+<!-- ERROR TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ──────────────────── GLOBALS ──────────────────── */
+let D = null; // analysis data
+let activeCharts = {};
+let currentTab = 'overview';
+
+/* ──────────────────── CLOCK ──────────────────── */
+(function clock() {
+  const el = document.getElementById('hdr-time');
+  function tick() {
+    const n = new Date();
+    el.textContent = n.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) + ' EST';
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+/* ──────────────────── TOAST ──────────────────── */
+function showToast(msg, dur = 4000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', dur);
+}
+
+/* ──────────────────── QUICK PICK ──────────────────── */
+function quickPick(name) {
+  document.getElementById('search-input').value = name;
+  runAnalysis();
+}
+
+/* ──────────────────── TABS ──────────────────── */
+function switchTab(el, tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+  currentTab = tab;
+  setTimeout(() => drawCharts(tab), 60);
+}
+
+/* ──────────────────── LOADING ──────────────────── */
+const STEPS = [
+  'Fetching market data & sentiment signals',
+  'Parsing financial statements',
+  'Computing liquidity & credit metrics',
+  'Modeling debt structure & coverage',
+  'Running stress simulations',
+  'Mapping geopolitical exposure',
+  'Generating 5-year price projections',
+  'Calibrating 4-perspective risk models',
+  'Synthesizing final report'
+];
+
+function startLoading(company) {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loading-wrap').style.display = 'flex';
+  document.getElementById('loading-co').textContent = 'Analyzing ' + company + '...';
+  document.getElementById('loading-steps').innerHTML = STEPS.map((s, i) =>
+    `<div class="lstep" id="ls${i}"><i class="ti ti-circle-dot"></i>${s}…</div>`).join('');
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('analyze-btn').disabled = true;
+}
+
+let loadingInterval = null;
+function animateLoading() {
+  let si = 0;
+  clearInterval(loadingInterval);
+  loadingInterval = setInterval(() => {
+    if (si > 0) {
+      const prev = document.getElementById('ls' + (si - 1));
+      if (prev) { prev.className = 'lstep done'; prev.querySelector('i').className = 'ti ti-circle-check'; }
+    }
+    if (si < STEPS.length) {
+      const cur = document.getElementById('ls' + si);
+      if (cur) cur.className = 'lstep active';
+      document.getElementById('progress-fill').style.width = Math.round((si / STEPS.length) * 90) + '%';
+      si++;
+    }
+  }, 700);
+}
+
+function stopLoading() {
+  clearInterval(loadingInterval);
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('analyze-btn').disabled = false;
+  setTimeout(() => {
+    document.getElementById('loading-wrap').style.display = 'none';
+  }, 300);
+}
+
+/* ──────────────────── API CALL ──────────────────── */
+async function runAnalysis() {
+  const input = document.getElementById('search-input').value.trim();
+  if (!input) { showToast('Please enter a company name or ticker.'); return; }
+
+  startLoading(input);
+  animateLoading();
+
+  // Reset tab to overview
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('[data-tab="overview"]').classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-overview').classList.add('active');
+  currentTab = 'overview';
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ company: input })
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.error || 'Analysis failed. Please try again.');
+    }
+    D = json.data;
+    stopLoading();
+    renderAll();
+  } catch (e) {
+    stopLoading();
+    document.getElementById('loading-wrap').style.display = 'none';
+    document.getElementById('empty-state').style.display = 'block';
+    showToast('Error: ' + e.message, 6000);
+    console.error(e);
+  }
+}
+
+/* ──────────────────── ENTER KEY ──────────────────── */
+document.getElementById('search-input').addEventListener('keydown', e => { if (e.key === 'Enter') runAnalysis(); });
+
+/* ──────────────────── RENDER ALL ──────────────────── */
+function renderAll() {
+  // Kill old charts
+  Object.values(activeCharts).forEach(c => { try { c.destroy(); } catch(_){} });
+  activeCharts = {};
+
+  renderCoCard();
+  renderOverview();
+  renderFinancials();
+  renderSentiment();
+  renderGrowth();
+  renderStress();
+  renderGeo();
+  renderProjection();
+  renderRisk();
+
+  document.getElementById('dashboard').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => drawCharts('overview'), 80);
+}
+
+/* ──────────────────── COMPANY CARD ──────────────────── */
+function renderCoCard() {
+  const c = D.company, p = D.price, s = D.sentiment;
+  const up = p.dayChangePct >= 0;
+
+  const rings = [
+    { label: 'Overall', val: s.overall, color: '#3b82f6' },
+    { label: 'Social', val: s.social, color: '#8b5cf6' },
+    { label: 'News', val: s.news, color: '#06b6d4' },
+    { label: 'Analyst', val: s.analyst, color: '#10b981' },
+    { label: 'Institutional', val: s.institutional, color: '#f59e0b' }
+  ];
+
+  function ring(r) {
+    const R = 22, circ = 2 * Math.PI * R, dash = (r.val / 100) * circ;
+    const valColor = r.val >= 65 ? '#10b981' : r.val >= 45 ? '#f59e0b' : '#ef4444';
+    return `<div class="sent-item">
+      <div class="sent-ring">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="${R}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="4"/>
+          <circle cx="26" cy="26" r="${R}" fill="none" stroke="${r.color}" stroke-width="4"
+            stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round"/>
+        </svg>
+        <div class="sent-ring-val" style="color:${valColor}">${r.val}</div>
+      </div>
+      <div class="sent-lbl">${r.label}</div>
+    </div>`;
+  }
+
+  document.getElementById('co-card').innerHTML = `
+    <div class="co-top">
+      <div style="flex:1">
+        <div class="co-name">${c.name}</div>
+        <div class="co-meta">
+          <span class="co-meta-item"><i class="ti ti-building" style="font-size:12px"></i>${c.ticker}</span>
+          <span class="co-meta-item"><i class="ti ti-chart-bar" style="font-size:12px"></i>${c.exchange}</span>
+          <span class="co-meta-item"><i class="ti ti-category" style="font-size:12px"></i>${c.sector}</span>
+          <span class="co-meta-item"><i class="ti ti-map-pin" style="font-size:12px"></i>${c.hq}</span>
+          <span class="co-meta-item"><i class="ti ti-calendar" style="font-size:12px"></i>Est. ${c.founded}</span>
+          <span class="co-meta-item"><i class="ti ti-users" style="font-size:12px"></i>${c.employees}</span>
+        </div>
+        <div class="co-desc">${c.description}</div>
+        <div class="co-tags">
+          <span class="co-tag">Mkt Cap: ${p.marketCap}</span>
+          <span class="co-tag">Avg Vol: ${p.avgVolume}</span>
+          <span class="co-tag">Beta: ${p.beta}</span>
+          <span class="co-tag">52w: $${p.week52Low} – $${p.week52High}</span>
+          <span class="co-tag">Credit: ${D.debts.creditRating}</span>
+        </div>
+      </div>
+      <div class="price-block">
+        <div class="price-num">$${p.current.toFixed(2)}</div>
+        <div class="price-chg ${up ? 'price-up' : 'price-dn'}">${up ? '▲' : '▼'} ${Math.abs(p.dayChange).toFixed(2)} (${Math.abs(p.dayChangePct).toFixed(2)}%)</div>
+        <div class="price-meta">Today's range unavailable in static mode<br>Data: AI-estimated, 2025 basis</div>
+      </div>
+    </div>
+    <div class="sent-grid">${rings.map(ring).join('')}</div>
+  `;
+}
+
+/* ──────────────────── OVERVIEW ──────────────────── */
+function renderOverview() {
+  const r = D.revenue, f = D.financials, l = D.liquidity;
+  const streamColors = ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899'];
+
+  document.getElementById('panel-overview').innerHTML = `
+    <div class="metric-grid">
+      ${mc('Revenue', r.annual, (r.yoy >= 0 ? '+' : '') + r.yoy + '% YoY', r.yoy >= 0 ? 'var(--green)' : 'var(--red)')}
+      ${mc('Market Cap', D.price.marketCap)}
+      ${mc('EPS', '$' + f.eps, 'P/E: ' + f.pe + 'x')}
+      ${mc('EBITDA', f.ebitda, 'FCF: ' + f.fcf)}
+      ${mc('Net Margin', f.roe + '% ROE', 'ROA: ' + f.roa + '%')}
+      ${mc('Dividend Yield', f.dividendYield + '%', 'Payout: ' + f.payoutRatio + '%')}
+      ${mc('Current Ratio', l.currentRatio, l.currentRatio >= 1.5 ? '✓ Healthy' : '⚠ Watch', l.currentRatio >= 1.5 ? 'var(--green)' : 'var(--amber)')}
+      ${mc('Credit Rating', D.credit.rating, D.credit.watchStatus)}
+    </div>
+    <div class="row2">
+      <div class="sc" style="grid-column:1">
+        <div class="sc-title"><i class="ti ti-chart-pie-2"></i>Revenue Streams</div>
+        ${D.revenue.streams.map((s, i) => `
+          <div class="stream-item">
+            <div class="stream-hdr">
+              <span class="stream-name">${s.name}</span>
+              <span class="stream-pct" style="color:${streamColors[i % streamColors.length]}">${s.pct}% <span style="font-size:10px;color:${s.trend==='up'?'var(--green)':'var(--red)'}">${s.trend==='up'?'↑':'↓'}</span></span>
+            </div>
+            <div class="stream-track"><div class="stream-fill" style="width:${s.pct}%;background:${streamColors[i % streamColors.length]}"></div></div>
+          </div>`).join('')}
+      </div>
+      <div class="sc">
+        <div class="sc-title"><i class="ti ti-percentage"></i>Margins</div>
+        ${marginBar('Gross', r.grossMargin)}
+        ${marginBar('Operating', r.operatingMargin)}
+        ${marginBar('Net', r.netMargin)}
+        ${marginBar('ROE', f.roe)}
+        ${marginBar('ROA', f.roa)}
+      </div>
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-chart-bar"></i>Revenue & Earnings — Historical</div>
+      <div class="cw" style="height:230px"><canvas id="c-ov-rev" role="img" aria-label="Historical revenue and earnings bar chart"></canvas></div>
+    </div>
+  `;
+}
+
+/* ──────────────────── FINANCIALS ──────────────────── */
+function renderFinancials() {
+  const a = D.assets, db = D.debts, f = D.financials, l = D.liquidity;
+  document.getElementById('panel-financials').innerHTML = `
+    <div class="row2">
+      <div class="sc">
+        <div class="sc-title"><i class="ti ti-building-bank"></i>Assets</div>
+        ${frow('Total Assets', a.totalAssets)}
+        ${frow('Current Assets', a.currentAssets)}
+        ${frow('Fixed Assets', a.fixedAssets)}
+        ${frow('Cash & Equiv.', a.cashEquivalents, 'var(--green)')}
+        ${frow('Intangibles / Goodwill', a.intangibles)}
+        <div class="info-box">${a.notes}</div>
+      </div>
+      <div class="sc">
+        <div class="sc-title"><i class="ti ti-credit-card"></i>Liabilities & Debt</div>
+        ${frow('Total Debt', db.totalDebt, 'var(--red)')}
+        ${frow('Long-Term Debt', db.longTermDebt)}
+        ${frow('Short-Term Debt', db.shortTermDebt)}
+        ${frow('Debt / Equity', db.debtToEquity + 'x')}
+        ${frow('Interest Coverage', db.interestCoverage + 'x', db.interestCoverage > 5 ? 'var(--green)' : 'var(--amber)')}
+        ${frow('Credit Rating', db.creditRating + ' — ' + db.outlook, db.outlook === 'Stable' ? 'var(--green)' : 'var(--amber)')}
+        <div class="info-box">${db.notes}</div>
+      </div>
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-coin"></i>Valuation & Return Metrics</div>
+      <div class="metric-grid">
+        ${mc('EPS', '$' + f.eps)}
+        ${mc('P/E', f.pe + 'x', 'Fwd P/E: ' + f.forwardPe + 'x')}
+        ${mc('Book Value', '$' + f.bookValue)}
+        ${mc('ROE', f.roe + '%', null, f.roe > 15 ? 'var(--green)' : 'var(--amber)')}
+        ${mc('ROA', f.roa + '%', null, f.roa > 8 ? 'var(--green)' : 'var(--amber)')}
+        ${mc('Free Cash Flow', f.fcf)}
+        ${mc('Div. Yield', f.dividendYield + '%')}
+        ${mc('Payout Ratio', f.payoutRatio + '%')}
+      </div>
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-droplet-half-2"></i>Liquidity Analysis</div>
+      <div class="metric-grid">
+        ${mc('Current Ratio', l.currentRatio, l.currentRatio >= 1.5 ? '✓ Strong' : '⚠ Watch', l.currentRatio >= 1.5 ? 'var(--green)' : 'var(--amber)')}
+        ${mc('Quick Ratio', l.quickRatio)}
+        ${mc('Cash Ratio', l.cashRatio)}
+        ${mc('Op. Cash Flow', l.operatingCashFlow)}
+        ${mc('Working Capital', l.workingCapital)}
+      </div>
+      <div class="info-box">${l.assessment}</div>
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-shield-check"></i>Credit Profile</div>
+      <div class="metric-grid">
+        ${mc('Credit Score', D.credit.score + '/100', D.credit.watchStatus, D.credit.score > 70 ? 'var(--green)' : D.credit.score > 50 ? 'var(--amber)' : 'var(--red)')}
+        ${mc('Rating', D.credit.rating)}
+        ${mc('DSCR', D.credit.debtServiceCoverage + 'x')}
+        ${mc('Leverage', D.credit.leverageRatio + 'x')}
+      </div>
+      <div class="info-box">${D.credit.analysis}</div>
+    </div>
+  `;
+}
+
+/* ──────────────────── SENTIMENT ──────────────────── */
+function renderSentiment() {
+  const s = D.sentiment;
+  document.getElementById('panel-sentiment').innerHTML = `
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-mood-heart"></i>Sentiment Overview</div>
+      <div class="info-box" style="margin-bottom:16px;font-size:13px">${s.summary}</div>
+      <div class="metric-grid">
+        ${mc('Overall', s.overall + '/100', null, sColor(s.overall))}
+        ${mc('Social Media', s.social + '/100', null, sColor(s.social))}
+        ${mc('News', s.news + '/100', null, sColor(s.news))}
+        ${mc('Analyst', s.analyst + '/100', null, sColor(s.analyst))}
+        ${mc('Institutional', s.institutional + '/100', null, sColor(s.institutional))}
+      </div>
+    </div>
+    <div class="row2">
+      <div class="sc">
+        <div class="sc-title"><i class="ti ti-radar"></i>Sentiment Radar</div>
+        <div class="cw" style="height:230px"><canvas id="c-sent-radar" role="img" aria-label="Sentiment scores across 5 dimensions radar chart"></canvas></div>
+      </div>
+      <div class="sc">
+        <div class="sc-title"><i class="ti ti-chart-pie"></i>Revenue Distribution</div>
+        <div class="cw" style="height:180px"><canvas id="c-sent-pie" role="img" aria-label="Revenue stream distribution pie chart"></canvas></div>
+        <div style="margin-top:12px">
+          ${D.revenue.streams.map((s, i) => {
+            const colors = ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4'];
+            return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+              <div style="width:9px;height:9px;border-radius:2px;background:${colors[i%colors.length]};flex-shrink:0"></div>
+              <span style="font-size:12px;color:var(--text2);flex:1">${s.name}</span>
+              <span style="font-size:12px;font-family:var(--mono);font-weight:700">${s.pct}%</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ──────────────────── GROWTH ──────────────────── */
+function renderGrowth() {
+  const g = D.growth;
+  document.getElementById('panel-growth').innerHTML = `
+    <div class="metric-grid">
+      ${mc('Rev Growth 1Y', (g.revenueGrowth1Y >= 0 ? '+' : '') + g.revenueGrowth1Y + '%', null, g.revenueGrowth1Y >= 0 ? 'var(--green)' : 'var(--red)')}
+      ${mc('Rev Growth 3Y', (g.revenueGrowth3Y >= 0 ? '+' : '') + g.revenueGrowth3Y + '%', null, g.revenueGrowth3Y >= 0 ? 'var(--green)' : 'var(--red)')}
+      ${mc('Earn. Growth 1Y', (g.earningsGrowth1Y >= 0 ? '+' : '') + g.earningsGrowth1Y + '%', null, g.earningsGrowth1Y >= 0 ? 'var(--green)' : 'var(--red)')}
+      ${mc('Earn. Growth 3Y', (g.earningsGrowth3Y >= 0 ? '+' : '') + g.earningsGrowth3Y + '%', null, g.earningsGrowth3Y >= 0 ? 'var(--green)' : 'var(--red)')}
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-chart-area-line"></i>Year-on-Year Performance</div>
+      <div class="cw" style="height:260px"><canvas id="c-growth-yoy" role="img" aria-label="Year on year revenue and earnings line chart"></canvas></div>
+    </div>
+    <div class="row2">
+      <div class="sc">
+        <div class="sc-title"><i class="ti ti-users"></i>User & Market Growth</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">${g.userGrowth}</p>
+      </div>
+      <div class="sc">
+        <div class="sc-title"><i class="ti ti-map-route"></i>Expansion Plans</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7">${g.expansionPlans}</p>
+      </div>
+    </div>
+  `;
+}
+
+/* ──────────────────── STRESS TEST ──────────────────── */
+function renderStress() {
+  document.getElementById('panel-stress').innerHTML = `
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-flame"></i>Stress Scenarios</div>
+      <div class="stress-grid">
+        ${D.stress.map(s => {
+          const sev = s.severity;
+          const c = sev === 'high' ? '#ef4444' : sev === 'medium' ? '#f59e0b' : '#10b981';
+          const bg = sev === 'high' ? 'rgba(239,68,68,0.06)' : sev === 'medium' ? 'rgba(245,158,11,0.06)' : 'rgba(16,185,129,0.06)';
+          return `<div class="stress-card" style="background:${bg};border-color:${c}20">
+            <div class="stress-scen" style="color:${c}">${s.scenario}</div>
+            <div class="stress-impact" style="color:${s.stockImpact < 0 ? 'var(--red)' : 'var(--green)'}">${s.stockImpact > 0 ? '+' : ''}${s.stockImpact}%</div>
+            <div class="stress-rev">Revenue impact: ${s.revenueImpact > 0 ? '+' : ''}${s.revenueImpact}%</div>
+            <div class="stress-prob">Probability: ${s.probability}%</div>
+            <div class="stress-desc">${s.description}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-chart-bar"></i>Stock Impact by Scenario</div>
+      <div class="cw" style="height:${Math.max(240, D.stress.length * 42 + 60)}px"><canvas id="c-stress" role="img" aria-label="Stress scenario stock impact horizontal bar chart"></canvas></div>
+    </div>
+  `;
+}
+
+/* ──────────────────── GEOPOLITICAL ──────────────────── */
+function renderGeo() {
+  document.getElementById('panel-geo').innerHTML = `
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-world"></i>Geopolitical Exposure</div>
+      ${D.geopolitical.map(g => {
+        const cls = g.impact === 'positive' ? 'gbadge-pos' : g.impact === 'negative' ? 'gbadge-neg' : 'gbadge-neu';
+        const label = g.impact === 'positive' ? '▲ Advantage' : g.impact === 'negative' ? '▼ Risk' : '— Neutral';
+        const sign = g.score > 0 ? '+' : '';
+        return `<div class="geo-row">
+          <div class="geo-left">
+            <span class="geo-flag">${g.flag}</span>
+            <div>
+              <div class="geo-name">${g.region}</div>
+              <div class="geo-exp">${g.exposure}</div>
+            </div>
+          </div>
+          <div class="geo-right">
+            <div class="geo-detail">${g.detail}</div>
+            <span class="geo-badge ${cls}">${label} ${sign}${g.score}</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-chart-bar"></i>Regional Impact Scores</div>
+      <div class="cw" style="height:260px"><canvas id="c-geo" role="img" aria-label="Geopolitical impact scores by region bar chart"></canvas></div>
+    </div>
+  `;
+}
+
+/* ──────────────────── PROJECTION ──────────────────── */
+function renderProjection() {
+  const pr = D.projection;
+  document.getElementById('panel-projection').innerHTML = `
+    <div class="metric-grid">
+      ${mc('Historical Volatility', pr.historicalVolatility + '%', 'Annualized')}
+      ${mc('Avg Daily Move', '±' + pr.avgDailyMove + '%')}
+      ${mc('Avg Weekly Move', '±' + pr.avgWeeklyMove + '%')}
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-chart-line"></i>Price Projections — Bull / Base / Bear</div>
+      <div style="display:flex;gap:16px;margin-bottom:12px;font-size:11px;color:var(--text3)">
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:18px;height:2px;background:#10b981;display:inline-block"></span>Bull</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:18px;height:2px;background:#3b82f6;display:inline-block"></span>Base</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:18px;height:2px;background:#ef4444;display:inline-block;border-top:2px dashed #ef4444;height:0"></span>Bear</span>
+      </div>
+      <div class="cw" style="height:260px"><canvas id="c-proj" role="img" aria-label="3-scenario stock price projection line chart"></canvas></div>
+    </div>
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-table"></i>Projection Table</div>
+      <div class="proj-table-header">
+        <span style="width:60px">Year</span>
+        <div class="proj-cells">
+          <div class="proj-cell"><div class="proj-cell-label">Bear Price</div></div>
+          <div class="proj-cell"><div class="proj-cell-label">Base Price</div></div>
+          <div class="proj-cell"><div class="proj-cell-label">Bull Price</div></div>
+          <div class="proj-cell"><div class="proj-cell-label">Revenue</div></div>
+          <div class="proj-cell"><div class="proj-cell-label">EPS</div></div>
+          <div class="proj-cell"><div class="proj-cell-label">Dividend</div></div>
+        </div>
+      </div>
+      ${pr.future.map(f => `
+        <div class="proj-row">
+          <span class="proj-year">${f.year}</span>
+          <div class="proj-cells">
+            <div class="proj-cell"><div class="proj-cell-val" style="color:var(--red)">$${f.priceBear}</div></div>
+            <div class="proj-cell"><div class="proj-cell-val" style="color:var(--accent2)">$${f.priceBase}</div></div>
+            <div class="proj-cell"><div class="proj-cell-val" style="color:var(--green)">$${f.priceBull}</div></div>
+            <div class="proj-cell"><div class="proj-cell-val">${f.revenue}</div></div>
+            <div class="proj-cell"><div class="proj-cell-val">$${f.eps}</div></div>
+            <div class="proj-cell"><div class="proj-cell-val">${f.dividend}%</div></div>
+          </div>
+        </div>`).join('')}
+      <div class="info-box" style="margin-top:14px">${pr.summary}</div>
+    </div>
+  `;
+}
+
+/* ──────────────────── RISK ──────────────────── */
+function renderRisk() {
+  const r = D.risk;
+  const perspectives = [
+    { key: 'intraday', label: 'Intraday Trading', icon: 'ti-chart-candle', desc: 'Within a single session', extra: `Spread: ${r.intraday.spread} · Volatility: ${r.intraday.avgVolatility}` },
+    { key: 'scalping', label: 'Scalping', icon: 'ti-bolt', desc: 'Ultra-short momentum plays', extra: `Momentum: ${r.scalping.momentum} · Gap Risk: ${r.scalping.gapRisk}` },
+    { key: 'position', label: 'Position Trading', icon: 'ti-trending-up', desc: 'Weeks to months horizon', extra: `Trend: ${r.position.trend} · Support $${r.position.support} / Resistance $${r.position.resistance}` },
+    { key: 'longterm', label: 'Long-Term (1Y+)', icon: 'ti-plant-2', desc: 'Multi-year investment horizon', extra: `Moat: ${r.longterm.moat} · Growth: ${r.longterm.growthOutlook}` }
+  ];
+
+  function ratingClass(rating) {
+    return rating === 'Low' ? 'rbadge-low' : rating === 'Medium' ? 'rbadge-med' : rating === 'Very High' ? 'rbadge-vhigh' : 'rbadge-high';
+  }
+  function scoreColor(score) {
+    return score <= 35 ? '#10b981' : score <= 60 ? '#f59e0b' : '#ef4444';
+  }
+
+  document.getElementById('panel-risk').innerHTML = `
+    <div class="sc">
+      <div class="sc-title"><i class="ti ti-chart-bar"></i>Risk Score Comparison</div>
+      <div class="cw" style="height:200px"><canvas id="c-risk-ov" role="img" aria-label="Risk score comparison bar chart across 4 trading perspectives"></canvas></div>
+    </div>
+    <div class="risk-grid">
+      ${perspectives.map(p => {
+        const rv = r[p.key];
+        const sc = scoreColor(rv.score);
+        return `<div class="risk-card">
+          <div class="risk-hdr">
+            <div class="risk-title-wrap">
+              <div class="risk-title"><i class="ti ${p.icon}"></i>${p.label}</div>
+              <div class="risk-subtitle">${p.desc}</div>
+            </div>
+            <span class="rbadge ${ratingClass(rv.rating)}">${rv.rating}</span>
+          </div>
+          <div class="risk-score-wrap">
+            <div class="risk-score-hdr"><span>Risk Score</span><span style="font-weight:700;color:${sc}">${rv.score}/100</span></div>
+            <div class="risk-score-track"><div class="risk-score-fill" style="width:${rv.score}%;background:${sc}"></div></div>
+          </div>
+          <div class="risk-info">${p.extra}</div>
+          <div class="risk-section-label" style="color:var(--red)">Key Risks</div>
+          <div class="risk-items">${rv.keyRisks.map(k => `<div class="risk-item"><span class="risk-item-icon" style="color:var(--red)">▲</span>${k}</div>`).join('')}</div>
+          <div class="risk-section-label" style="color:var(--green)">Opportunities</div>
+          <div class="risk-items">${rv.opportunities.map(o => `<div class="risk-item"><span class="risk-item-icon" style="color:var(--green)">✓</span>${o}</div>`).join('')}</div>
+          <div class="risk-strategy"><strong>Strategy:</strong> ${rv.strategy}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ──────────────────── HELPERS ──────────────────── */
+function mc(label, value, sub, subColor) {
+  return `<div class="mc">
+    <div class="mc-label">${label}</div>
+    <div class="mc-value">${value}</div>
+    ${sub ? `<div class="mc-sub" ${subColor ? 'style="color:' + subColor + '"' : ''}>${sub}</div>` : ''}
+  </div>`;
+}
+function frow(label, val, color) {
+  return `<div class="frow"><span class="frow-label">${label}</span><span class="frow-val" ${color ? 'style="color:' + color + '"' : ''}>${val}</span></div>`;
+}
+function marginBar(label, val) {
+  const color = val > 20 ? '#10b981' : val > 10 ? '#f59e0b' : '#ef4444';
+  const pct = Math.min(val, 100);
+  return `<div class="mbar">
+    <span class="mbar-label">${label}</span>
+    <div class="mbar-track"><div class="mbar-fill" style="width:${pct}%;background:${color}"></div></div>
+    <span class="mbar-val" style="color:${color}">${val}%</span>
+  </div>`;
+}
+function sColor(v) {
+  return v >= 65 ? 'var(--green)' : v >= 45 ? 'var(--amber)' : 'var(--red)';
+}
+
+/* ──────────────────── CHARTS ──────────────────── */
+const CHART_DEFAULTS = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { labels: { color: '#8b9ab8', font: { size: 11 }, boxWidth: 10, padding: 12 } } },
+  scales: {
+    x: { ticks: { color: '#4a5a7a', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+    y: { ticks: { color: '#4a5a7a', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+  }
+};
+
+function chart(id, config) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (activeCharts[id]) { try { activeCharts[id].destroy(); } catch(_){} }
+  activeCharts[id] = new Chart(el, config);
+}
+
+function drawCharts(tab) {
+  if (!D) return;
+
+  if (tab === 'overview') {
+    const yoy = D.growth.yoyData;
+    chart('c-ov-rev', {
+      type: 'bar',
+      data: {
+        labels: yoy.map(y => y.year),
+        datasets: [
+          { label: 'Revenue ($B)', data: yoy.map(y => y.revenue), backgroundColor: 'rgba(59,130,246,0.75)', borderRadius: 5, borderSkipped: false },
+          { label: 'Earnings ($B)', data: yoy.map(y => y.earnings), backgroundColor: 'rgba(16,185,129,0.75)', borderRadius: 5, borderSkipped: false }
+        ]
+      },
+      options: { ...CHART_DEFAULTS }
+    });
+  }
+
+  if (tab === 'sentiment') {
+    const s = D.sentiment;
+    chart('c-sent-radar', {
+      type: 'radar',
+      data: {
+        labels: ['Overall', 'Social', 'News', 'Analyst', 'Institutional'],
+        datasets: [{
+          label: 'Sentiment', data: [s.overall, s.social, s.news, s.analyst, s.institutional],
+          borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.12)', pointBackgroundColor: '#3b82f6', pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { r: { min: 0, max: 100, ticks: { color: '#4a5a7a', font: { size: 10 }, stepSize: 25 }, grid: { color: 'rgba(255,255,255,0.06)' }, pointLabels: { color: '#8b9ab8', font: { size: 11 } }, angleLines: { color: 'rgba(255,255,255,0.06)' } } },
+        plugins: { legend: { display: false } }
+      }
+    });
+    const colors = ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4'];
+    chart('c-sent-pie', {
+      type: 'doughnut',
+      data: {
+        labels: D.revenue.streams.map(s => s.name),
+        datasets: [{ data: D.revenue.streams.map(s => s.pct), backgroundColor: colors, borderWidth: 0, hoverOffset: 4 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } }
+    });
+  }
+
+  if (tab === 'growth') {
+    const yoy = D.growth.yoyData;
+    chart('c-growth-yoy', {
+      type: 'line',
+      data: {
+        labels: yoy.map(y => y.year),
+        datasets: [
+          { label: 'Revenue ($B)', data: yoy.map(y => y.revenue), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.08)', fill: true, tension: 0.4, pointBackgroundColor: '#3b82f6', pointRadius: 4 },
+          { label: 'Earnings ($B)', data: yoy.map(y => y.earnings), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.08)', fill: true, tension: 0.4, pointBackgroundColor: '#10b981', pointRadius: 4 }
+        ]
+      },
+      options: { ...CHART_DEFAULTS }
+    });
+  }
+
+  if (tab === 'stress') {
+    const labels = D.stress.map(s => s.scenario.length > 22 ? s.scenario.slice(0, 20) + '…' : s.scenario);
+    chart('c-stress', {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{ label: 'Stock Impact %', data: D.stress.map(s => s.stockImpact), backgroundColor: D.stress.map(s => s.stockImpact < 0 ? 'rgba(239,68,68,0.7)' : 'rgba(16,185,129,0.7)'), borderRadius: 4, borderSkipped: false }]
+      },
+      options: { ...CHART_DEFAULTS, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#4a5a7a', callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '#8b9ab8', font: { size: 11 } }, grid: { display: false } } } }
+    });
+  }
+
+  if (tab === 'geo') {
+    chart('c-geo', {
+      type: 'bar',
+      data: {
+        labels: D.geopolitical.map(g => g.region),
+        datasets: [{ label: 'Impact Score', data: D.geopolitical.map(g => g.score), backgroundColor: D.geopolitical.map(g => g.impact === 'positive' ? 'rgba(16,185,129,0.7)' : g.impact === 'negative' ? 'rgba(239,68,68,0.7)' : 'rgba(139,154,184,0.35)'), borderRadius: 4, borderSkipped: false }]
+      },
+      options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#8b9ab8', font: { size: 11 } }, grid: { display: false } }, y: { ticks: { color: '#4a5a7a' }, grid: { color: 'rgba(255,255,255,0.04)' } } } }
+    });
+  }
+
+  if (tab === 'projection') {
+    const f = D.projection.future;
+    chart('c-proj', {
+      type: 'line',
+      data: {
+        labels: f.map(x => x.year),
+        datasets: [
+          { label: 'Bull Case', data: f.map(x => x.priceBull), borderColor: '#10b981', fill: false, tension: 0.4, pointBackgroundColor: '#10b981', pointRadius: 4 },
+          { label: 'Base Case', data: f.map(x => x.priceBase), borderColor: '#3b82f6', fill: false, tension: 0.4, pointBackgroundColor: '#3b82f6', pointRadius: 4 },
+          { label: 'Bear Case', data: f.map(x => x.priceBear), borderColor: '#ef4444', borderDash: [6, 4], fill: false, tension: 0.4, pointBackgroundColor: '#ef4444', pointRadius: 4 }
+        ]
+      },
+      options: { ...CHART_DEFAULTS, scales: { x: { ticks: { color: '#4a5a7a' }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '#4a5a7a', callback: v => '$' + v }, grid: { color: 'rgba(255,255,255,0.04)' } } } }
+    });
+  }
+
+  if (tab === 'risk') {
+    const rv = D.risk;
+    chart('c-risk-ov', {
+      type: 'bar',
+      data: {
+        labels: ['Intraday', 'Scalping', 'Position Trading', 'Long-Term (1Y+)'],
+        datasets: [{ label: 'Risk Score', data: [rv.intraday.score, rv.scalping.score, rv.position.score, rv.longterm.score], backgroundColor: ['rgba(239,68,68,0.7)', 'rgba(239,68,68,0.55)', 'rgba(245,158,11,0.65)', 'rgba(16,185,129,0.7)'], borderRadius: 6, borderSkipped: false }]
+      },
+      options: { ...CHART_DEFAULTS, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 100, ticks: { color: '#4a5a7a' }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '#8b9ab8', font: { size: 12 } }, grid: { display: false } } } }
+    });
+  }
+}
+</script>
+</body>
+</html>
